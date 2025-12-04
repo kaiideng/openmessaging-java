@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融交易消息监控系统</title>
+    <!-- 引入第三方库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- 导航栏 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line"></i> 金融交易消息监控系统
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-home"></i> 首页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#message-trace">
+                            <i class="fas fa-route"></i> 消息轨迹
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#consistency-check">
+                            <i class="fas fa-check-circle"></i> 一致性校验
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#exception-alerts">
+                            <i class="fas fa-exclamation-triangle"></i> 异常告警
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#settings">
+                            <i class="fas fa-cog"></i> 设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 主要内容区域 -->
+        <main role="main" class="mt-4">
+            <!-- 系统概览 -->
+            <section id="overview" class="mb-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-chart-bar"></i> 系统概览
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- 连接数 -->
+                            <div class="col-md-3 col-sm-6 mb-4">
+                                <div class="card border-left-primary shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                    活跃连接数
+                                                </div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="active-connections">
+                                                    0
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-network-wired fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 消息吞吐量 -->
+                            <div class="col-md-3 col-sm-6 mb-4">
+                                <div class="card border-left-success shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                    消息吞吐量 (条/秒)
+                                                </div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="message-throughput">
+                                                    0
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-bolt fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 平均延迟 -->
+                            <div class="col-md-3 col-sm-6 mb-4">
+                                <div class="card border-left-info shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                    平均延迟 (毫秒)
+                                                </div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="average-latency">
+                                                    0
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 异常率 -->
+                            <div class="col-md-3 col-sm-6 mb-4">
+                                <div class="card border-left-warning shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                    消息异常率 (%)
+                                                </div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="exception-rate">
+                                                    0
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="fas fa-exclamation-circle fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 消息轨迹 -->
+            <section id="message-trace" class="mb-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-route"></i> 交易消息流转轨迹
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="message-id">消息ID</label>
+                                    <input type="text" class="form-control" id="message-id" placeholder="输入消息ID查询轨迹">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="trace-date">查询日期</label>
+                                    <input type="date" class="form-control" id="trace-date" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button type="button" class="btn btn-primary mb-3" id="trace-button">
+                                    <i class="fas fa-search"></i> 查询轨迹
+                                </button>
+                                <div id="message-trace-graph" class="message-trace-graph"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 一致性校验 -->
+            <section id="consistency-check" class="mb-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-check-circle"></i> 事务一致性校验结果
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped" id="consistency-table">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>事务ID</th>
+                                        <th>消息ID</th>
+                                        <th>交易金额</th>
+                                        <th>交易时间</th>
+                                        <th>校验状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="consistency-table-body">
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 异常告警 -->
+            <section id="exception-alerts" class="mb-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-exclamation-triangle"></i> 异常消息告警
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped" id="exception-table">
+                                <thead class="thead-danger">
+                                    <tr>
+                                        <th>告警ID</th>
+                                        <th>消息ID</th>
+                                        <th>异常类型</th>
+                                        <th>异常时间</th>
+                                        <th>严重程度</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exception-table-body">
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer bg-light mt-5 py-3">
+            <div class="container">
+                <span class="text-muted">© 2024 OpenMessaging 高性能金融消息交换系统</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 回滚确认模态框 -->
+    <div class="modal fade" id="rollback-modal" tabindex="-1" role="dialog" aria-labelledby="rollback-modal-label" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rollback-modal-label">确认回滚</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>您确定要回滚消息 <strong id="rollback-message-id"></strong> 吗？</p>
+                    <p><strong>警告：</strong> 回滚操作可能会影响到其他相关的交易数据，请谨慎操作。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirm-rollback-button">确认回滚</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入自定义JavaScript -->
+    <script src="/js/main.js"></script>
+</body>
+</html>
