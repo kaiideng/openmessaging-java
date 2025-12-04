@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMessaging Broker 监控</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .nav-link.active {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+        .table-responsive {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-online {
+            background-color: #198754;
+        }
+        .status-offline {
+            background-color: #dc3545;
+        }
+        .status-warning {
+            background-color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <header class="bg-primary text-white py-3 mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h1 class="h3 mb-0">
+                            <i class="fa fa-exchange"></i> OpenMessaging Broker
+                        </h1>
+                        <small class="text-white-50">分布式消息代理监控系统</small>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-light btn-sm" onclick="refreshData()">
+                            <i class="fa fa-refresh"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- 统计卡片 -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">总连接数</h5>
+                            <h2 class="display-4" id="totalConnections">0</h2>
+                            <small class="text-white-50">Total Connections</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">活跃连接</h5>
+                            <h2 class="display-4" id="activeConnections">0</h2>
+                            <small class="text-white-50">Active Connections</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-info text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">主题数量</h5>
+                            <h2 class="display-4" id="topicsCount">0</h2>
+                            <small class="text-white-50">Topics</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">消息吞吐量</h5>
+                            <h2 class="display-4" id="throughput">0</h2>
+                            <small class="text-white-50">msg/s</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 导航标签 -->
+            <ul class="nav nav-tabs mb-4" id="monitorTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab">
+                        <i class="fa fa-bar-chart"></i> 统计信息
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="topology-tab" data-bs-toggle="tab" data-bs-target="#topology" type="button" role="tab">
+                        <i class="fa fa-sitemap"></i> 集群拓扑
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button" role="tab">
+                        <i class="fa fa-envelope"></i> 消息管理
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="operations-tab" data-bs-toggle="tab" data-bs-target="#operations" type="button" role="tab">
+                        <i class="fa fa-cogs"></i> 操作管理
+                    </button>
+                </li>
+            </ul>
+
+            <!-- 标签内容 -->
+            <div class="tab-content" id="monitorTabsContent">
+                <!-- 统计信息 -->
+                <div class="tab-pane fade show active" id="stats" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-line-chart"></i> 性能指标</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="performanceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-tasks"></i> 资源使用</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="resourceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-table"></i> 详细统计数据</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>指标</th>
+                                                    <th>数值</th>
+                                                    <th>描述</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="statsTableBody">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 集群拓扑 -->
+                <div class="tab-pane fade" id="topology" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fa fa-sitemap"></i> 集群节点</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="topologyContent">
+                                <p class="text-muted">加载中...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 消息管理 -->
+                <div class="tab-pane fade" id="messages" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fa fa-envelope"></i> 缓存消息查询</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="messageTopic" placeholder="输入主题名称">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" class="form-control" id="messageLimit" placeholder="限制数量" value="100">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-primary w-100" onclick="loadCachedMessages()">
+                                        <i class="fa fa-search"></i> 查询
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-responsive" id="messagesTableContainer">
+                                <p class="text-muted">请输入主题名称进行查询</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作管理 -->
+                <div class="tab-pane fade" id="operations" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-send"></i> 发送消息</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="sendMessageForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">主题</label>
+                                            <input type="text" class="form-control" id="sendTopic" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">消息内容</label>
+                                            <textarea class="form-control" id="sendBody" rows="3" required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fa fa-paper-plane"></i> 发送
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-repeat"></i> 消息重放</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="replayMessageForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">消息ID</label>
+                                            <input type="text" class="form-control" id="replayMessageId" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="fa fa-play"></i> 重放
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-recycle"></i> 恢复主题消息</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="recoverMessagesForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">主题</label>
+                                            <input type="text" class="form-control" id="recoverTopic" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fa fa-refresh"></i> 恢复
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fa fa-search"></i> 查询消息</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="queryMessageForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">消息ID</label>
+                                            <input type="text" class="form-control" id="queryMessageId" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-info">
+                                            <i class="fa fa-search"></i> 查询
+                                        </button>
+                                    </form>
+                                    <div id="queryResult" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let performanceChart, resourceChart;
+        let statsData = null;
+
+        // 初始化图表
+        function initCharts() {
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            performanceChart = new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['消息发送', '消息接收', '消息投递', '重复消息'],
+                    datasets: [{
+                        label: '数量',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            const resourceCtx = document.getElementById('resourceChart').getContext('2d');
+            resourceChart = new Chart(resourceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已使用', '剩余'],
+                    datasets: [{
+                        label: '内存使用',
+                        data: [0, 100],
+                        backgroundColor: ['rgba(255, 99, 132, 0.7)', 'rgba(108, 117, 125, 0.3)'],
+                        borderColor: ['rgba(255, 99, 132, 1)', 'rgba(108, 117, 125, 1)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // 刷新数据
+        function refreshData() {
+            fetchStats();
+            fetchTopology();
+        }
+
+        // 获取统计信息
+        function fetchStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    statsData = data;
+                    updateStatsCards(data);
+                    updateStatsTable(data);
+                    updateCharts(data);
+                })
+                .catch(error => {
+                    console.error('获取统计信息失败:', error);
+                });
+        }
+
+        // 更新统计卡片
+        function updateStatsCards(data) {
+            document.getElementById('totalConnections').textContent = data.totalConnections || 0;
+            document.getElementById('activeConnections').textContent = data.activeConnections || 0;
+            document.getElementById('topicsCount').textContent = data.topicsCount || 0;
+            document.getElementById('throughput').textContent = data.throughput || 0;
+        }
+
+        // 更新统计表格
+        function updateStatsTable(data) {
+            const tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>总消息发送</td>
+                    <td>${data.totalMessagesSent || 0}</td>
+                    <td>系统启动以来发送的消息总数</td>
+                </tr>
+                <tr>
+                    <td>总消息接收</td>
+                    <td>${data.totalMessagesReceived || 0}</td>
+                    <td>系统启动以来接收的消息总数</td>
+                </tr>
+                <tr>
+                    <td>总消息投递</td>
+                    <td>${data.totalMessagesDelivered || 0}</td>
+                    <td>系统启动以来投递的消息总数</td>
+                </tr>
+                <tr>
+                    <td>重复消息数</td>
+                    <td>${data.totalDuplicates || 0}</td>
+                    <td>系统启动以来过滤的重复消息数</td>
+                </tr>
+                <tr>
+                    <td>消息重放数</td>
+                    <td>${data.totalReplays || 0}</td>
+                    <td>系统启动以来重放的消息数</td>
+                </tr>
+                <tr>
+                    <td>消息恢复数</td>
+                    <td>${data.totalRecoveries || 0}</td>
+                    <td>系统启动以来恢复的消息数</td>
+                </tr>
+                <tr>
+                    <td>平均延迟</td>
+                    <td>${(data.averageLatency || 0).toFixed(2)}ms</td>
+                    <td>消息处理的平均延迟</td>
+                </tr>
+                <tr>
+                    <td>待处理消息</td>
+                    <td>${data.pendingMessages || 0}</td>
+                    <td>当前待处理的消息数量</td>
+                </tr>
+                <tr>
+                    <td>内存使用</td>
+                    <td>${(data.memoryUsage || 0).toFixed(2)}%</td>
+                    <td>JVM内存使用情况</td>
+                </tr>
+                <tr>
+                    <td>CPU使用</td>
+                    <td>${(data.cpuUsage || 0).toFixed(2)}%</td>
+                    <td>CPU使用情况</td>
+                </tr>
+            `;
+        }
+
+        // 更新图表
+        function updateCharts(data) {
+            if (performanceChart) {
+                performanceChart.data.datasets[0].data = [
+                    data.totalMessagesSent || 0,
+                    data.totalMessagesReceived || 0,
+                    data.totalMessagesDelivered || 0,
+                    data.totalDuplicates || 0
+                ];
+                performanceChart.update();
+            }
+
+            if (resourceChart) {
+                const memoryUsage = data.memoryUsage || 0;
+                resourceChart.data.datasets[0].data = [memoryUsage, 100 - memoryUsage];
+                resourceChart.data.datasets[0].label = `内存使用 ${memoryUsage.toFixed(1)}%`;
+                resourceChart.update();
+            }
+        }
+
+        // 获取拓扑信息
+        function fetchTopology() {
+            fetch('/api/topology')
+                .then(response => response.json())
+                .then(data => {
+                    updateTopology(data);
+                })
+                .catch(error => {
+                    console.error('获取拓扑信息失败:', error);
+                });
+        }
+
+        // 更新拓扑信息
+        function updateTopology(data) {
+            const content = document.getElementById('topologyContent');
+            if (!data) {
+                content.innerHTML = '<p class="text-muted">无法获取拓扑信息</p>';
+                return;
+            }
+
+            let html = '<div class="row">';
+            
+            // 本地节点
+            if (data.localNode) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6><i class="fa fa-server"></i> 本地节点</h6>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>节点ID:</strong> ${data.localNode.nodeId}</p>
+                                <p><strong>地址:</strong> ${data.localNode.host}:${data.localNode.port}</p>
+                                <p><span class="status-indicator status-online"></span> 在线</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 其他节点
+            if (data.otherNodes && data.otherNodes.length > 0) {
+                data.otherNodes.forEach(node => {
+                    html += `
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-secondary">
+                                <div class="card-header bg-secondary text-white">
+                                    <h6><i class="fa fa-server"></i> 节点 ${data.otherNodes.indexOf(node) + 1}</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>节点ID:</strong> ${node.nodeId}</p>
+                                    <p><strong>地址:</strong> ${node.host}:${node.port}</p>
+                                    <p><span class="status-indicator status-online"></span> 在线</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 主题列表
+            if (data.topics && data.topics.length > 0) {
+                html += `
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6><i class="fa fa-tags"></i> 主题列表 (${data.topics.length})</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    ${data.topics.map(topic => `
+                                        <div class="col-md-3 mb-2">
+                                            <span class="badge bg-info">${topic}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            content.innerHTML = html;
+        }
+
+        // 加载缓存消息
+        function loadCachedMessages() {
+            const topic = document.getElementById('messageTopic').value;
+            const limit = document.getElementById('messageLimit').value || 100;
+            
+            if (!topic) {
+                alert('请输入主题名称');
+                return;
+            }
+
+            fetch(`/api/cached-messages?topic=${encodeURIComponent(topic)}&limit=${limit}`)
+                .then(response => response.json())
+                .then(messages => {
+                    updateMessagesTable(messages);
+                })
+                .catch(error => {
+                    console.error('获取缓存消息失败:', error);
+                    document.getElementById('messagesTableContainer').innerHTML = 
+                        '<p class="text-danger">获取缓存消息失败</p>';
+                });
+        }
+
+        // 更新消息表格
+        function updateMessagesTable(messages) {
+            const container = document.getElementById('messagesTableContainer');
+            
+            if (!messages || messages.length === 0) {
+                container.innerHTML = '<p class="text-muted">该主题没有缓存消息</p>';
+                return;
+            }
+
+            let html = `
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>消息ID</th>
+                            <th>主题</th>
+                            <th>时间戳</th>
+                            <th>内容</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            messages.forEach(message => {
+                const headers = message.headers || {};
+                const body = message.body ? new TextDecoder().decode(message.body) : '';
+                html += `
+                    <tr>
+                        <td>${headers.MESSAGE_ID || 'N/A'}</td>
+                        <td>${headers.TOPIC || 'N/A'}</td>
+                        <td>${new Date(parseInt(headers.TIMESTAMP || 0)).toLocaleString()}</td>
+                        <td style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" 
+                            title="${body}">${body}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="replayMessage('${headers.MESSAGE_ID}')">
+                                <i class="fa fa-play"></i> 重放
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // 重放消息
+        function replayMessage(messageId) {
+            if (!confirm(`确定要重放消息 ${messageId} 吗？`)) {
+                return;
+            }
+
+            fetch('/api/replay', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ messageId: messageId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('消息重放成功');
+                    fetchStats(); // 刷新统计信息
+                } else {
+                    alert('消息重放失败: ' + data.errorMessage);
+                }
+            })
+            .catch(error => {
+                console.error('重放消息失败:', error);
+                alert('重放消息失败');
+            });
+        }
+
+        // 发送消息表单提交
+        document.getElementById('sendMessageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const topic = document.getElementById('sendTopic').value;
+            const body = document.getElementById('sendBody').value;
+
+            fetch('/api/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ topic: topic, body: body })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('消息发送成功');
+                    this.reset();
+                    fetchStats();
+                } else {
+                    alert('消息发送失败: ' + data.errorMessage);
+                }
+            })
+            .catch(error => {
+                console.error('发送消息失败:', error);
+                alert('发送消息失败');
+            });
+        });
+
+        // 重放消息表单提交
+        document.getElementById('replayMessageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const messageId = document.getElementById('replayMessageId').value;
+            replayMessage(messageId);
+        });
+
+        // 恢复消息表单提交
+        document.getElementById('recoverMessagesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const topic = document.getElementById('recoverTopic').value;
+
+            fetch('/api/recover', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ topic: topic })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('消息恢复成功');
+                    this.reset();
+                    fetchStats();
+                } else {
+                    alert('消息恢复失败: ' + data.errorMessage);
+                }
+            })
+            .catch(error => {
+                console.error('恢复消息失败:', error);
+                alert('恢复消息失败');
+            });
+        });
+
+        // 查询消息表单提交
+        document.getElementById('queryMessageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const messageId = document.getElementById('queryMessageId').value;
+
+            fetch(`/api/message/${messageId}`)
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        throw new Error('消息不存在');
+                    }
+                })
+                .then(message => {
+                    const headers = message.headers || {};
+                    const body = message.body ? new TextDecoder().decode(message.body) : '';
+                    document.getElementById('queryResult').innerHTML = `
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>消息详情</h6>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>消息ID:</strong> ${headers.MESSAGE_ID}</p>
+                                <p><strong>主题:</strong> ${headers.TOPIC}</p>
+                                <p><strong>时间戳:</strong> ${new Date(parseInt(headers.TIMESTAMP)).toLocaleString()}</p>
+                                <p><strong>内容:</strong></p>
+                                <pre class="bg-light p-2 rounded">${body}</pre>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('查询消息失败:', error);
+                    document.getElementById('queryResult').innerHTML = 
+                        '<p class="text-danger">消息不存在或查询失败</p>';
+                });
+        });
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            refreshData();
+            
+            // 每10秒自动刷新
+            setInterval(refreshData, 10000);
+        });
+    </script>
+</body>
+</html>
