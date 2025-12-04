@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">系统概览</title>
+</head>
+<body>
+    <!-- 页面内容 -->
+    <th:block th:fragment="content">
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="page-title">系统概览</h1>
+                    <p class="text-muted">实时监控 OpenMessaging 消息代理系统的运行状态</p>
+                </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-server"></i> 节点总数
+                        </div>
+                        <div class="card-body text-center">
+                            <h2 class="card-title" id="totalNodes">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-check-circle"></i> 活跃节点
+                        </div>
+                        <div class="card-body text-center">
+                            <h2 class="card-title" id="activeNodes">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-envelope"></i> 消息总数
+                        </div>
+                        <div class="card-body text-center">
+                            <h2 class="card-title" id="totalMessages">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-tachometer-alt"></i> 消息每秒
+                        </div>
+                        <div class="card-body text-center">
+                            <h2 class="card-title" id="messagesPerSecond">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图表 -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-line"></i> 消息延迟趋势
+                        </div>
+                        <div class="card-body">
+                            <div id="delayChart" style="width: 100%; height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar"></i> 节点消息流量
+                        </div>
+                        <div class="card-body">
+                            <div id="trafficChart" style="width: 100%; height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统状态 -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle"></i> 系统状态
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <p class="mb-1"><strong>平均延迟:</strong> <span id="averageDelay">0</span> ms</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p class="mb-1"><strong>最大延迟阈值:</strong> 50 ms</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p class="mb-1"><strong>系统状态:</strong> <span id="systemStatus" class="status-badge status-active">正常</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- 页面特定的JavaScript -->
+    <th:block th:fragment="javascript">
+        <script>
+            // 页面加载完成后执行
+            $(document).ready(function() {
+                // 加载系统概览数据
+                loadOverviewData();
+
+                // 初始化图表
+                initDelayChart();
+                initTrafficChart();
+
+                // 定时刷新数据（每5秒）
+                setInterval(loadOverviewData, 5000);
+            });
+
+            /**
+             * 加载系统概览数据
+             */
+            function loadOverviewData() {
+                $.get("/api/overview", function(data) {
+                    // 更新统计数据
+                    $('#totalNodes').text(data.totalNodes);
+                    $('#activeNodes').text(data.activeNodes);
+                    $('#totalMessages').text(formatNumber(data.totalMessages));
+                    $('#messagesPerSecond').text(formatNumber(data.messagesPerSecond));
+                    $('#averageDelay').text(data.averageDelay);
+
+                    // 更新系统状态
+                    if (data.averageDelay <= 50) {
+                        $('#systemStatus').removeClass('status-pending').addClass('status-active').text('正常');
+                    } else {
+                        $('#systemStatus').removeClass('status-active').addClass('status-pending').text('延迟过高');
+                    }
+
+                    // 更新图表数据
+                    updateDelayChart(data.averageDelay);
+                }).fail(function() {
+                    console.error('加载系统概览数据失败');
+                });
+            }
+
+            /**
+             * 初始化消息延迟趋势图表
+             */
+            function initDelayChart() {
+                // 初始化延迟图表
+                window.delayChart = echarts.init(document.getElementById('delayChart'));
+
+                // 延迟图表配置
+                const delayOption = {
+                    title: {
+                        text: '平均消息延迟 (ms)',
+                        left: 'center',
+                        textStyle: {
+                            fontSize: 14
+                        }
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'line'
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: []
+                    },
+                    yAxis: {
+                        type: 'value',
+                        min: 0,
+                        max: 100,
+                        axisLabel: {
+                            formatter: '{value} ms'
+                        }
+                    },
+                    series: [{
+                        name: '延迟',
+                        type: 'line',
+                        smooth: true,
+                        data: [],
+                        lineStyle: {
+                            color: '#3498db'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: 'rgba(52, 152, 219, 0.5)'},
+                                {offset: 1, color: 'rgba(52, 152, 219, 0.1)'}
+                            ])
+                        }
+                    }]
+                };
+
+                // 设置延迟图表配置
+                window.delayChart.setOption(delayOption);
+
+                // 响应式调整
+                $(window).resize(function() {
+                    window.delayChart.resize();
+                });
+            }
+
+            /**
+             * 初始化节点消息流量图表
+             */
+            function initTrafficChart() {
+                // 初始化流量图表
+                window.trafficChart = echarts.init(document.getElementById('trafficChart'));
+
+                // 流量图表配置
+                const trafficOption = {
+                    title: {
+                        text: '节点消息流量 (条/秒)',
+                        left: 'center',
+                        textStyle: {
+                            fontSize: 14
+                        }
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'shadow'
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: []
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: '{value} 条/秒'
+                        }
+                    },
+                    series: [{
+                        name: '流入',
+                        type: 'bar',
+                        data: [],
+                        itemStyle: {
+                            color: '#2ecc71'
+                        }
+                    }, {
+                        name: '流出',
+                        type: 'bar',
+                        data: [],
+                        itemStyle: {
+                            color: '#e74c3c'
+                        }
+                    }]
+                };
+
+                // 设置流量图表配置
+                window.trafficChart.setOption(trafficOption);
+
+                // 响应式调整
+                $(window).resize(function() {
+                    window.trafficChart.resize();
+                });
+            }
+
+            /**
+             * 更新消息延迟趋势图表
+             * @param {number} delay 延迟值
+             */
+            function updateDelayChart(delay) {
+                if (window.delayChart) {
+                    const option = window.delayChart.getOption();
+
+                    // 添加新数据点
+                    const now = new Date();
+                    const timeLabel = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+                    option.xAxis[0].data.push(timeLabel);
+                    option.series[0].data.push(delay);
+
+                    // 保留最近20个数据点
+                    if (option.xAxis[0].data.length > 20) {
+                        option.xAxis[0].data.shift();
+                        option.series[0].data.shift();
+                    }
+
+                    // 更新图表
+                    window.delayChart.setOption(option);
+                }
+            }
+
+            /**
+             * 格式化数字，添加千分位分隔符
+             * @param {number} num 数字
+             * @returns {string} 格式化后的字符串
+             */
+            function formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                } else {
+                    return num.toString();
+                }
+            }
+        </script>
+    </th:block>
+
+    <!-- 引入基础模板 -->
+    <th:block th:include="~{base :: layout}"></th:block>
+</body>
+</html>
