@@ -1,0 +1,115 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: finance-messaging-core
+  
+  # 数据库配置
+  datasource:
+    url: jdbc:h2:mem:finance-messaging;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  
+  # H2数据库控制台配置
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  
+  # 消息系统配置
+  messaging:
+    # 消息存储配置
+    storage:
+      max-retries: 3
+      retry-interval: 1000
+    
+    # 事务配置
+    transaction:
+      timeout: 30000
+      isolation-level: READ_COMMITTED
+    
+    # 安全配置
+    security:
+      signature-algorithm: SHA-256
+      encryption-algorithm: AES
+      secret-key: finance-messaging-secret-key-2024
+    
+    # 性能配置
+    performance:
+      max-connections: 200000
+      thread-pool-size: 100
+      queue-capacity: 10000
+      message-timeout: 30000
+    
+    # 监控配置
+    monitoring:
+      enabled: true
+      metrics-interval: 1000
+      logging-level: INFO
+
+# TLS配置
+finance:
+  messaging:
+    tls:
+      enabled: true
+      port: 8443
+      certificate-file: classpath:certificate.pem
+      private-key-file: classpath:private-key.pem
+      trust-all-certificates: true
+
+# 日志配置
+logging:
+  level:
+    com.finance.messaging: INFO
+    org.springframework: INFO
+    org.hibernate: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/finance-messaging.log
+    max-size: 10MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  
+  endpoint:
+    health:
+      show-details: always
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Swagger配置
+springfox:
+  documentation:
+    swagger:
+      v2:
+        path: /v2/api-docs
+  
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

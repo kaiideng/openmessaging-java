@@ -1,0 +1,207 @@
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store-type: PKCS12
+    key-store: classpath:certificate.p12
+    key-store-password: password
+    key-alias: finance-messaging
+    trust-store: classpath:truststore.p12
+    trust-store-password: password
+    client-auth: none
+    enabled-protocols: TLSv1.3
+    enabled-cipher-suites:
+      - TLS_AES_256_GCM_SHA384
+      - TLS_CHACHA20_POLY1305_SHA256
+      - TLS_AES_128_GCM_SHA256
+
+spring:
+  application:
+    name: finance-messaging-tls
+  
+  # Netty配置
+  netty:
+    # 服务器配置
+    server:
+      boss-threads: 1
+      worker-threads: 0
+      so-backlog: 1024
+      so-keep-alive: true
+      so-reuse-address: true
+      tcp-no-delay: true
+      connect-timeout: 30000
+      write-timeout: 30000
+    
+    # 客户端配置
+    client:
+      boss-threads: 1
+      worker-threads: 0
+      so-keep-alive: true
+      so-reuse-address: true
+      tcp-no-delay: true
+      connect-timeout: 30000
+      write-timeout: 30000
+
+# TLS配置
+finance:
+  messaging:
+    tls:
+      # 服务器配置
+      server:
+        enabled: true
+        port: 8443
+        host: 0.0.0.0
+        backlog: 1024
+        so-keep-alive: true
+        tcp-no-delay: true
+        
+      # 客户端配置
+      client:
+        enabled: true
+        host: localhost
+        port: 8443
+        connect-timeout: 30000
+        so-keep-alive: true
+        tcp-no-delay: true
+        
+      # SSL配置
+      ssl:
+        enabled: true
+        protocol: TLSv1.3
+        client-auth: none
+        
+        # 证书配置
+        certificate:
+          file: classpath:certificate.pem
+          key-file: classpath:private-key.pem
+          key-password: password
+          type: X.509
+        
+        # 信任库配置
+        trust-store:
+          file: classpath:truststore.pem
+          password: password
+          type: JKS
+        
+        # 密码套件配置
+        cipher-suites:
+          - TLS_AES_256_GCM_SHA384
+          - TLS_CHACHA20_POLY1305_SHA256
+          - TLS_AES_128_GCM_SHA256
+        
+        # 安全配置
+        secure-random: true
+        session-cache-size: 10000
+        session-timeout: 300
+
+# 消息系统配置
+messaging:
+  # 连接配置
+  connection:
+    max-connections: 200000
+    connection-timeout: 30000
+    so-keep-alive: true
+    tcp-no-delay: true
+  
+  # 消息配置
+  message:
+    max-size: 1048576
+    timeout: 30000
+    retry-count: 3
+    retry-interval: 1000
+  
+  # 性能配置
+  performance:
+    thread-pool-size: 100
+    queue-capacity: 10000
+    batch-size: 100
+    batch-interval: 100
+
+# 日志配置
+logging:
+  level:
+    com.finance.messaging.tls: INFO
+    io.netty: INFO
+    javax.net.ssl: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/finance-messaging-tls.log
+    max-size: 10MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  
+  endpoint:
+    health:
+      show-details: always
+
+# 监控配置
+monitoring:
+  # 连接监控
+  connection:
+    enabled: true
+    metrics:
+      enabled: true
+      interval: 1000
+    
+  # 消息监控
+  message:
+    enabled: true
+    metrics:
+      enabled: true
+      interval: 1000
+    
+  # TLS监控
+  tls:
+    enabled: true
+    metrics:
+      enabled: true
+      interval: 1000
+
+# 安全配置
+security:
+  # TLS安全配置
+  tls:
+    enabled: true
+    protocol: TLSv1.3
+    certificate-validation: true
+    hostname-verification: true
+    
+  # 加密配置
+  encryption:
+    enabled: true
+    algorithm: AES
+    key-size: 256
+    mode: GCM
+    padding: NoPadding
+
+# 性能配置
+performance:
+  # 线程池配置
+  thread-pool:
+    core-size: 20
+    max-size: 100
+    queue-capacity: 1000
+    keep-alive: 60
+  
+  # 内存配置
+  memory:
+    direct-buffer: true
+    buffer-size: 1048576
+    max-buffer-size: 16777216
+  
+  # 超时配置
+  timeout:
+    connect: 30000
+    read: 30000
+    write: 30000
+    idle: 60000

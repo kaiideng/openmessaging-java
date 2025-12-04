@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>金融消息系统 - 消息详情</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem 0; margin-bottom: 2rem; }
+        .status-pending { color: #ffc107; }
+        .status-processing { color: #007bff; }
+        .status-success { color: #28a745; }
+        .status-failed { color: #dc3545; }
+        .status-rollbacked { color: #6c757d; }
+        .status-timeout { color: #fd7e14; }
+        .btn-rollback { color: #dc3545; border-color: #dc3545; }
+        .btn-rollback:hover { background: #dc3545; color: white; }
+        .detail-card { background: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+        .detail-label { font-weight: bold; color: #495057; }
+        .detail-value { color: #212529; }
+        .signature { font-family: 'Courier New', monospace; font-size: 0.8rem; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1><i class="fas fa-exchange-alt"></i> 金融消息系统</h1>
+            <p>实时消息流转轨迹监控与管理</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col">
+                <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> 首页</a>
+                <a href="/messages" class="btn btn-secondary"><i class="fas fa-list"></i> 消息列表</a>
+                <a href="/dashboard" class="btn btn-info"><i class="fas fa-tachometer-alt"></i> 仪表板</a>
+            </div>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
+        
+        <div th:if="${message}" class="card">
+            <div class="card-header">
+                <div class="row">
+                    <div class="col">
+                        <h5><i class="fas fa-info-circle"></i> 消息详情</h5>
+                    </div>
+                    <div class="col text-right">
+                        <span th:class="'status-' + ${message.status.toLowerCase()}" th:text="${message.status}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">消息ID</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.messageId}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">交易ID</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.tradeId}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">交易类型</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.tradeType}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">股票代码</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.stockCode}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">数量</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.quantity}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">价格</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.price}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">金额</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.amount}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">买方ID</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.buyerId}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">卖方ID</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.sellerId}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">时间</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.timestamp}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">状态</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.status}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">版本号</div>
+                                <div class="col-sm-8 detail-value" th:text="${message.version}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="row">
+                                <div class="col-sm-4 detail-label">签名</div>
+                                <div class="col-sm-8 detail-value signature" th:text="${message.signature}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <button th:if="${message.status == 'SUCCESS'}" th:data-id="${message.messageId}" class="btn btn-rollback" onclick="rollbackMessage(this)"><i class="fas fa-undo"></i> 回滚消息</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function rollbackMessage(button) {
+            var messageId = button.getAttribute('data-id');
+            if (confirm('确定要回滚这条消息吗？')) {
+                fetch('/message/' + messageId + '/rollback', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            alert('消息回滚成功');
+                            window.location.href = '/messages';
+                        } else {
+                            alert('消息回滚失败: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('回滚请求失败');
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

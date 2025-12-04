@@ -1,0 +1,190 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: finance-messaging-api
+  
+  # 消息系统配置
+  messaging:
+    # API配置
+    api:
+      enabled: true
+      version: v1
+      base-path: /api
+    
+    # 限流配置
+    rate-limit:
+      enabled: true
+      limit: 1000
+      interval: 60000
+    
+    # 安全配置
+    security:
+      enabled: true
+      signature-required: true
+      encryption-required: true
+    
+    # 监控配置
+    monitoring:
+      enabled: true
+      metrics:
+        enabled: true
+        export:
+          prometheus:
+            enabled: true
+
+# Swagger配置
+springfox:
+  documentation:
+    swagger:
+      v2:
+        path: /v2/api-docs
+  
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    config-url: /v2/api-docs
+    validator-url: ""
+
+# 日志配置
+logging:
+  level:
+    com.finance.messaging.api: INFO
+    org.springframework.web: INFO
+    springfox.documentation: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/finance-messaging-api.log
+    max-size: 10MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  
+  endpoint:
+    health:
+      show-details: always
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# API配置
+api:
+  # REST API配置
+  rest:
+    enabled: true
+    version: v1
+    base-path: /api
+  
+  # Swagger配置
+  swagger:
+    enabled: true
+    title: 金融消息系统API
+    description: 金融高频交易场景的分布式消息交换系统API
+    version: 1.0
+    contact:
+      name: Finance Messaging Team
+      email: team@finance-messaging.com
+  
+  # 错误处理配置
+  error-handling:
+    enabled: true
+    stack-trace: false
+    message: true
+  
+  # 响应格式配置
+  response:
+    format: json
+    pretty-print: false
+    charset: UTF-8
+
+# 安全配置
+security:
+  # CORS配置
+  cors:
+    enabled: true
+    allowed-origins:
+      - http://localhost:8080
+      - http://localhost:8081
+      - http://localhost:8082
+      - http://127.0.0.1:8080
+      - http://127.0.0.1:8081
+      - http://127.0.0.1:8082
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - *
+    allow-credentials: true
+  
+  # CSRF配置
+  csrf:
+    enabled: false
+  
+  # 认证配置
+  authentication:
+    enabled: false
+    jwt:
+      enabled: false
+      secret-key: finance-messaging-jwt-secret
+      expiration: 3600000
+
+# 性能配置
+performance:
+  # 线程池配置
+  thread-pool:
+    core-size: 20
+    max-size: 100
+    queue-capacity: 1000
+    keep-alive: 60
+  
+  # 连接池配置
+  connection-pool:
+    max-total: 100
+    max-idle: 50
+    min-idle: 10
+    max-wait: 3000
+  
+  # 缓存配置
+  cache:
+    enabled: true
+    type: caffeine
+    spec: maximumSize=10000,expireAfterAccess=300s
+
+# 监控配置
+monitoring:
+  # 指标配置
+  metrics:
+    enabled: true
+    jvm: true
+    http: true
+    cache: true
+    datasource: true
+  
+  # 追踪配置
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+  
+  # 日志配置
+  logging:
+    enabled: true
+    level: INFO
+    pattern: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

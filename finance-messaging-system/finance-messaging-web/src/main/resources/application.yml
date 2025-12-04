@@ -1,0 +1,183 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: finance-messaging-web
+  
+  # Thymeleaf配置
+  thymeleaf:
+    enabled: true
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+  
+  # WebSocket配置
+  websocket:
+    enabled: true
+    stomp:
+      endpoints:
+        - /ws
+      broker:
+        - /topic
+        - /queue
+  
+  # 消息系统配置
+  messaging:
+    # WebSocket配置
+    websocket:
+      enabled: true
+      port: 8082
+      heartbeat:
+        interval: 30000
+        timeout: 60000
+    
+    # 监控配置
+    monitoring:
+      enabled: true
+      real-time:
+        enabled: true
+        update-interval: 1000
+      
+      # 告警配置
+      alert:
+        enabled: true
+        threshold:
+          failed-messages: 10
+          pending-messages: 100
+          response-time: 30
+
+# 日志配置
+logging:
+  level:
+    com.finance.messaging.web: INFO
+    org.springframework.web: INFO
+    org.springframework.messaging: INFO
+    org.springframework.web.socket: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/finance-messaging-web.log
+    max-size: 10MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  
+  endpoint:
+    health:
+      show-details: always
+
+# 前端配置
+web:
+  # 静态资源配置
+  resources:
+    cache-period: 0
+    chain:
+      enabled: true
+      strategy:
+        content:
+          enabled: true
+  
+  # 视图配置
+  view:
+    prefix: /templates/
+    suffix: .html
+  
+  # 消息流转轨迹配置
+  message-tracking:
+    enabled: true
+    max-history: 1000
+    refresh-interval: 1000
+  
+  # 一致性校验配置
+  consistency-check:
+    enabled: true
+    check-interval: 5000
+    retry-count: 3
+  
+  # 异常告警配置
+  alert:
+    enabled: true
+    notification:
+      enabled: true
+      email:
+        enabled: false
+        smtp-host: smtp.example.com
+        smtp-port: 587
+        username: alert@example.com
+        password: password
+        to: admin@example.com
+  
+  # 手动回滚配置
+  manual-rollback:
+    enabled: true
+    require-confirmation: true
+    audit-log: true
+
+# API配置
+api:
+  # REST API配置
+  rest:
+    enabled: true
+    version: v1
+    base-path: /api
+  
+  # Swagger配置
+  swagger:
+    enabled: true
+    title: 金融消息系统API
+    description: 金融高频交易场景的分布式消息交换系统API
+    version: 1.0
+    contact:
+      name: Finance Messaging Team
+      email: team@finance-messaging.com
+  
+  # 限流配置
+  rate-limit:
+    enabled: true
+    limit: 1000
+    interval: 60000
+
+# 安全配置
+security:
+  # CORS配置
+  cors:
+    enabled: true
+    allowed-origins:
+      - http://localhost:8080
+      - http://localhost:8081
+      - http://127.0.0.1:8080
+      - http://127.0.0.1:8081
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - *
+    allow-credentials: true
+  
+  # CSRF配置
+  csrf:
+    enabled: false
+  
+  # 认证配置
+  authentication:
+    enabled: false
+    jwt:
+      enabled: false
+      secret-key: finance-messaging-jwt-secret
+      expiration: 3600000
