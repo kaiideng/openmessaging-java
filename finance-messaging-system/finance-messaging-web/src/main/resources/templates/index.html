@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>金融消息系统 - 消息流转轨迹</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem 0; margin-bottom: 2rem; }
+        .status-pending { color: #ffc107; }
+        .status-processing { color: #007bff; }
+        .status-success { color: #28a745; }
+        .status-failed { color: #dc3545; }
+        .status-rollbacked { color: #6c757d; }
+        .status-timeout { color: #fd7e14; }
+        .timeline { position: relative; padding: 2rem 0; }
+        .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #e9ecef; transform: translateX(-50%); }
+        .timeline-item { position: relative; margin-bottom: 3rem; }
+        .timeline-item::before { content: ''; position: absolute; left: 50%; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #667eea; transform: translateX(-50%); z-index: 1; }
+        .timeline-content { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .timeline-content.left { float: left; width: 45%; }
+        .timeline-content.right { float: right; width: 45%; }
+        .timeline-content.center { margin: 0 auto; width: 60%; }
+        .clearfix::after { content: ''; display: table; clear: both; }
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .timeline-item::before { left: 20px; }
+            .timeline-content.left, .timeline-content.right { float: none; width: calc(100% - 60px); margin-left: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1><i class="fas fa-exchange-alt"></i> 金融消息系统</h1>
+            <p>实时消息流转轨迹监控与管理</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col">
+                <a href="/dashboard" class="btn btn-primary"><i class="fas fa-tachometer-alt"></i> 仪表板</a>
+                <a href="/messages" class="btn btn-secondary"><i class="fas fa-list"></i> 消息列表</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-timeline"></i> 消息流转轨迹</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content left">
+                            <h6><i class="fas fa-user"></i> 交易终端</h6>
+                            <p>用户发起交易请求</p>
+                            <small class="text-muted">消息创建</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content right">
+                            <h6><i class="fas fa-shield-alt"></i> TLS 1.3加密</h6>
+                            <p>消息通过TLS 1.3加密传输</p>
+                            <small class="text-muted">安全加密</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content left">
+                            <h6><i class="fas fa-server"></i> 消息系统</h6>
+                            <p>消息系统接收并验证消息</p>
+                            <small class="text-muted">消息验证</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content right">
+                            <h6><i class="fas fa-database"></i> 持久化存储</h6>
+                            <p>消息持久化到数据库</p>
+                            <small class="text-muted">数据存储</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content left">
+                            <h6><i class="fas fa-exchange-alt"></i> 事务处理</h6>
+                            <p>执行交易事务处理</p>
+                            <small class="text-muted">事务执行</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content right">
+                            <h6><i class="fas fa-check-circle"></i> 一致性校验</h6>
+                            <p>跨节点事务一致性校验</p>
+                            <small class="text-muted">一致性检查</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item clearfix">
+                        <div class="timeline-content center">
+                            <h6><i class="fas fa-flag-checkered"></i> 完成</h6>
+                            <p>消息处理完成，状态更新</p>
+                            <small class="text-muted">处理完成</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
