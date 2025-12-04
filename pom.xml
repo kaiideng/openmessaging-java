@@ -53,10 +53,14 @@
         <!-- Compiler settings properties -->
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
+
+        <!-- Spring Boot version -->
+        <spring-boot.version>2.6.3</spring-boot.version>
     </properties>
 
     <modules>
         <module>openmessaging-admin</module>
+        <module>openmessaging-admin-web</module>
         <module>openmessaging-api</module>
         <module>openmessaging-api-samples</module>
     </modules>
