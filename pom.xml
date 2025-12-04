@@ -59,6 +59,7 @@
         <module>openmessaging-admin</module>
         <module>openmessaging-api</module>
         <module>openmessaging-api-samples</module>
+        <module>openmessaging-broker</module>
     </modules>
 
     <build>
