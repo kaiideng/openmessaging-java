@@ -1,0 +1,54 @@
+# Maven build files
+target/
+*.jar
+*.war
+*.ear
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Configuration files with sensitive information
+application-dev.yml
+application-prod.yml
+
+# Test files
+*.xml
+*.json
+
+# Docker files
+Dockerfile
+.dockerignore
+
+# Kubernetes files
+*.yaml
+*.yml
+
+# Misc
+*.class
+*.so
+*.dll
+*.dylib
+
+# Environment variables
+.env
+.env.local
+.env.*.local
