@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMessaging Broker Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chart.js/4.3.0/chart.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-message"></i> OpenMessaging Broker Dashboard</h1>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">总连接数</span>
+                        <span class="stat-value" id="totalConnections">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">总消息数</span>
+                        <span class="stat-value" id="totalMessages">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">活跃消费者</span>
+                        <span class="stat-value" id="activeConsumers">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">主题数量</span>
+                        <span class="stat-value" id="topicCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 选项卡导航 -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="cluster">
+                    <i class="fas fa-network-wired"></i> 集群管理
+                </button>
+                <button class="tab-button" data-tab="topics">
+                    <i class="fas fa-tags"></i> 主题管理
+                </button>
+                <button class="tab-button" data-tab="consumers">
+                    <i class="fas fa-users"></i> 消费者管理
+                </button>
+                <button class="tab-button" data-tab="replay">
+                    <i class="fas fa-redo"></i> 消息补发
+                </button>
+                <button class="tab-button" data-tab="messages">
+                    <i class="fas fa-envelope"></i> 消息查看
+                </button>
+            </div>
+
+            <!-- 集群管理选项卡 -->
+            <div class="tab-content active" id="cluster">
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-server"></i> 集群节点</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="clusterNodes"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-sitemap"></i> 路由拓扑</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="routeTopology"></div>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-line"></i> 实时指标</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="metricsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主题管理选项卡 -->
+            <div class="tab-content" id="topics">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tags"></i> 主题列表</h2>
+                        <button class="btn btn-primary" onclick="refreshTopics()">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="topicsTable"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 消费者管理选项卡 -->
+            <div class="tab-content" id="consumers">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-users"></i> 消费者列表</h2>
+                        <button class="btn btn-primary" onclick="refreshConsumers()">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="consumersTable"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 消息补发选项卡 -->
+            <div class="tab-content" id="replay">
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-redo"></i> 补发进度</h2>
+                            <button class="btn btn-primary" onclick="refreshReplayProgress()">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="replayProgressTable"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-play"></i> 开始补发</h2>
+                        </div>
+                        <div class="card-body">
+                            <form id="startReplayForm">
+                                <div class="form-group">
+                                    <label for="consumerId">消费者ID</label>
+                                    <input type="text" id="consumerId" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="replayTopic">主题</label>
+                                    <input type="text" id="replayTopic" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="startTime">开始时间</label>
+                                    <input type="datetime-local" id="startTime" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="endTime">结束时间</label>
+                                    <input type="datetime-local" id="endTime" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> 开始补发
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 消息查看选项卡 -->
+            <div class="tab-content" id="messages">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-envelope"></i> 消息查询</h2>
+                        <button class="btn btn-primary" onclick="searchMessages()">
+                            <i class="fas fa-search"></i> 查询
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="messageTopic">主题</label>
+                                <input type="text" id="messageTopic" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="messageOffset">偏移量</label>
+                                <input type="number" id="messageOffset" class="form-control" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="messageLimit">限制</label>
+                                <input type="number" id="messageLimit" class="form-control" value="100">
+                            </div>
+                        </div>
+                        <div id="messagesTable"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chart.js/4.3.0/chart.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
