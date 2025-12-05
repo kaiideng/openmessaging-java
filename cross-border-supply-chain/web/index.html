@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨境供应链协同消息枢纽</title>
+    <style>
+        /* 全局样式 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* 头部样式 */
+        .header {
+            background-color: #2385bb;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .header .user-info {
+            font-size: 1rem;
+        }
+
+        /* 主容器样式 */
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            flex: 1 1 calc(50% - 2rem);
+            min-width: 300px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #2385bb;
+            border-bottom: 2px solid #2385bb;
+            padding-bottom: 0.5rem;
+        }
+
+        /* 状态标签样式 */
+        .status-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-compliant {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-non-compliant {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            color: #666;
+            font-weight: 600;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #2385bb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1a6b96;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* 告警样式 */
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        /* 进度条样式 */
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #2385bb;
+            transition: width 0.3s;
+        }
+
+        /* 轨迹图样式 */
+        .tracking-map {
+            height: 400px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <h1>跨境供应链协同消息枢纽</h1>
+        <div class="user-info">
+            欢迎，管理员
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 供应链流转轨迹 -->
+        <div class="card">
+            <h2>供应链流转轨迹</h2>
+            <div class="form-group">
+                <label for="order-id">订单ID</label>
+                <input type="text" id="order-id" placeholder="请输入订单ID">
+            </div>
+            <button class="btn btn-primary" onclick="showTracking()">查询轨迹</button>
+            <div id="tracking-result" class="tracking-map" style="display: none;">
+                <!-- 这里可以集成地图API来显示轨迹 -->
+                <div>订单流转轨迹将在这里显示</div>
+            </div>
+        </div>
+
+        <!-- 合规校验结果 -->
+        <div class="card">
+            <h2>合规校验结果</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>消息ID</th>
+                        <th>订单ID</th>
+                        <th>合规状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="compliance-results">
+                    <!-- 合规校验结果将在这里动态生成 -->
+                    <tr>
+                        <td>MSG001</td>
+                        <td>ORD001</td>
+                        <td><span class="status-tag status-compliant">合规</span></td>
+                        <td><button class="btn btn-primary" onclick="viewDetails('MSG001')">查看详情</button></td>
+                    </tr>
+                    <tr>
+                        <td>MSG002</td>
+                        <td>ORD002</td>
+                        <td><span class="status-tag status-non-compliant">不合规</span></td>
+                        <td><button class="btn btn-primary" onclick="viewDetails('MSG002')">查看详情</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 订单超时告警 -->
+        <div class="card">
+            <h2>订单超时告警</h2>
+            <div class="alert alert-warning">
+                有 <span id="alert-count">2</span> 个订单已超时
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>订单ID</th>
+                        <th>超时时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="alert-results">
+                    <!-- 超时告警结果将在这里动态生成 -->
+                    <tr>
+                        <td>ORD003</td>
+                        <td>2023-06-15 10:00:00</td>
+                        <td><button class="btn btn-danger" onclick="handleTimeout('ORD003')">处理超时</button></td>
+                    </tr>
+                    <tr>
+                        <td>ORD004</td>
+                        <td>2023-06-15 11:00:00</td>
+                        <td><button class="btn btn-danger" onclick="handleTimeout('ORD004')">处理超时</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 自定义合规规则配置 -->
+        <div class="card">
+            <h2>自定义合规规则配置</h2>
+            <div class="form-group">
+                <label for="rule-name">规则名称</label>
+                <input type="text" id="rule-name" placeholder="请输入规则名称">
+            </div>
+            <div class="form-group">
+                <label for="rule-type">规则类型</label>
+                <select id="rule-type">
+                    <option value="hs_code">关税编码</option>
+                    <option value="prohibited_item">禁运品</option>
+                    <option value="value_limit">价值限制</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="rule-expression">规则表达式</label>
+                <textarea id="rule-expression" rows="3" placeholder="请输入规则表达式"></textarea>
+            </div>
+            <button class="btn btn-success" onclick="addRule()">添加规则</button>
+            <table class="data-table" style="margin-top: 1rem;">
+                <thead>
+                    <tr>
+                        <th>规则名称</th>
+                        <th>规则类型</th>
+                        <th>规则表达式</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="rule-results">
+                    <!-- 自定义规则将在这里动态生成 -->
+                    <tr>
+                        <td>电子产品关税编码规则</td>
+                        <td>关税编码</td>
+                        <td>^85[0-9]{8}$</td>
+                        <td><button class="btn btn-danger" onclick="deleteRule('电子产品关税编码规则')">删除</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 异常订单手动处理 -->
+        <div class="card">
+            <h2>异常订单手动处理</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>订单ID</th>
+                        <th>异常类型</th>
+                        <th>异常描述</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="exception-results">
+                    <!-- 异常订单将在这里动态生成 -->
+                    <tr>
+                        <td>ORD005</td>
+                        <td>合规异常</td>
+                        <td>关税编码无效</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="viewException('ORD005')">查看详情</button>
+                            <button class="btn btn-success" onclick="resolveException('ORD005')">解决异常</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 显示轨迹
+        function showTracking() {
+            var orderId = document.getElementById('order-id').value;
+            if (orderId) {
+                document.getElementById('tracking-result').style.display = 'flex';
+            } else {
+                alert('请输入订单ID');
+            }
+        }
+
+        // 查看详情
+        function viewDetails(messageId) {
+            alert('查看消息 ' + messageId + ' 的详情');
+        }
+
+        // 处理超时
+        function handleTimeout(orderId) {
+            alert('处理订单 ' + orderId + ' 的超时问题');
+        }
+
+        // 添加规则
+        function addRule() {
+            var ruleName = document.getElementById('rule-name').value;
+            var ruleType = document.getElementById('rule-type').value;
+            var ruleExpression = document.getElementById('rule-expression').value;
+
+            if (ruleName && ruleType && ruleExpression) {
+                var table = document.getElementById('rule-results');
+                var row = table.insertRow();
+                row.insertCell(0).innerHTML = ruleName;
+                row.insertCell(1).innerHTML = ruleType;
+                row.insertCell(2).innerHTML = ruleExpression;
+                row.insertCell(3).innerHTML = '<button class="btn btn-danger" onclick="deleteRule(\'' + ruleName + '\')">删除</button>';
+
+                // 清空表单
+                document.getElementById('rule-name').value = '';
+                document.getElementById('rule-type').value = 'hs_code';
+                document.getElementById('rule-expression').value = '';
+            } else {
+                alert('请填写完整的规则信息');
+            }
+        }
+
+        // 删除规则
+        function deleteRule(ruleName) {
+            if (confirm('确定要删除规则 ' + ruleName + ' 吗？')) {
+                var table = document.getElementById('rule-results');
+                var rows = table.getElementsByTagName('tr');
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i].cells[0].innerHTML == ruleName) {
+                        table.deleteRow(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 查看异常详情
+        function viewException(orderId) {
+            alert('查看订单 ' + orderId + ' 的异常详情');
+        }
+
+        // 解决异常
+        function resolveException(orderId) {
+            if (confirm('确定要解决订单 ' + orderId + ' 的异常吗？')) {
+                var table = document.getElementById('exception-results');
+                var rows = table.getElementsByTagName('tr');
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i].cells[0].innerHTML == orderId) {
+                        table.deleteRow(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 模拟实时数据更新
+        setInterval(function() {
+            // 这里可以添加实时数据更新的逻辑
+            // 例如：从服务器获取最新的合规校验结果、超时告警等
+        }, 5000);
+    </script>
+</body>
+</html>
