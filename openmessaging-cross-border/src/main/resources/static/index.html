@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨境电商供应链协同消息枢纽</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-globe"></i>
+                    跨境电商供应链协同消息枢纽
+                </h1>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalMessages">0</div>
+                        <div class="stat-label">总消息数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="compliantMessages">0</div>
+                        <div class="stat-label">合规消息</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="exceptionMessages">0</div>
+                        <div class="stat-label">异常消息</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="activeConnections">0</div>
+                        <div class="stat-label">活跃连接</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 左侧导航 -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-section="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>仪表盘</span>
+                    </li>
+                    <li class="nav-item" data-section="supply-chain">
+                        <i class="fas fa-truck"></i>
+                        <span>供应链轨迹</span>
+                    </li>
+                    <li class="nav-item" data-section="compliance">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>合规校验</span>
+                    </li>
+                    <li class="nav-item" data-section="exceptions">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>异常订单</span>
+                    </li>
+                    <li class="nav-item" data-section="rules">
+                        <i class="fas fa-cog"></i>
+                        <span>规则配置</span>
+                    </li>
+                    <li class="nav-item" data-section="messages">
+                        <i class="fas fa-envelope"></i>
+                        <span>消息中心</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 右侧内容 -->
+            <div class="content-area">
+                <!-- 仪表盘 -->
+                <section id="dashboard" class="section active">
+                    <div class="section-header">
+                        <h2>仪表盘</h2>
+                        <div class="time-filter">
+                            <button class="filter-btn active">实时</button>
+                            <button class="filter-btn">今日</button>
+                            <button class="filter-btn">本周</button>
+                            <button class="filter-btn">本月</button>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- 消息处理统计 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>消息处理统计</h3>
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-placeholder" id="messageChart">
+                                    <canvas id="messageChartCanvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 合规率统计 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>合规率统计</h3>
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-placeholder" id="complianceChart">
+                                    <canvas id="complianceChartCanvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 实时告警 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>实时告警</h3>
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="alerts-list" id="alertsList">
+                                    <div class="alert-item">
+                                        <div class="alert-icon warning">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                        </div>
+                                        <div class="alert-content">
+                                            <div class="alert-title">订单超时告警</div>
+                                            <div class="alert-message">订单 ORDER_001 已超时2小时</div>
+                                            <div class="alert-time">2分钟前</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert-item">
+                                        <div class="alert-icon error">
+                                            <i class="fas fa-times-circle"></i>
+                                        </div>
+                                        <div class="alert-content">
+                                            <div class="alert-title">合规校验失败</div>
+                                            <div class="alert-message">订单 ORDER_002 包含禁运品</div>
+                                            <div class="alert-time">5分钟前</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert-item">
+                                        <div class="alert-icon info">
+                                            <i class="fas fa-info-circle"></i>
+                                        </div>
+                                        <div class="alert-content">
+                                            <div class="alert-title">物流状态更新</div>
+                                            <div class="alert-message">订单 ORDER_003 已清关完成</div>
+                                            <div class="alert-time">10分钟前</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 快速操作 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>快速操作</h3>
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="quick-actions">
+                                    <button class="action-btn primary">
+                                        <i class="fas fa-search"></i>
+                                        <span>搜索订单</span>
+                                    </button>
+                                    <button class="action-btn success">
+                                        <i class="fas fa-plus"></i>
+                                        <span>新建规则</span>
+                                    </button>
+                                    <button class="action-btn warning">
+                                        <i class="fas fa-filter"></i>
+                                        <span>处理异常</span>
+                                    </button>
+                                    <button class="action-btn info">
+                                        <i class="fas fa-download"></i>
+                                        <span>导出报告</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 供应链轨迹 -->
+                <section id="supply-chain" class="section">
+                    <div class="section-header">
+                        <h2>供应链轨迹</h2>
+                        <div class="search-box">
+                            <input type="text" placeholder="搜索订单号或跟踪号..." class="search-input">
+                            <button class="search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="supply-chain-content">
+                        <div class="order-info">
+                            <div class="order-header">
+                                <h3>订单详情</h3>
+                                <div class="order-actions">
+                                    <button class="btn-small">
+                                        <i class="fas fa-print"></i>
+                                        打印
+                                    </button>
+                                    <button class="btn-small">
+                                        <i class="fas fa-download"></i>
+                                        导出
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <label>订单号</label>
+                                    <span>ORDER_001</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>跟踪号</label>
+                                    <span>TRACK_001</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>发件国</label>
+                                    <span>中国 (CN)</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>收件国</label>
+                                    <span>美国 (US)</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>当前状态</label>
+                                    <span class="status-badge in-transit">运输中</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>预计送达</label>
+                                    <span>2023-12-25 14:30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline">
+                            <div class="timeline-item completed">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">订单创建</div>
+                                    <div class="timeline-description">订单已创建并确认</div>
+                                    <div class="timeline-time">2023-12-18 10:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item completed">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">订单发货</div>
+                                    <div class="timeline-description">货物已从仓库发出</div>
+                                    <div class="timeline-time">2023-12-18 14:30</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item completed">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">海关申报</div>
+                                    <div class="timeline-description">已提交海关申报</div>
+                                    <div class="timeline-time">2023-12-19 09:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item completed">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">海关清关</div>
+                                    <div class="timeline-description">清关完成，准备出境</div>
+                                    <div class="timeline-time">2023-12-19 16:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item active">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">国际运输</div>
+                                    <div class="timeline-description">货物正在运输途中</div>
+                                    <div class="timeline-time">2023-12-20 08:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">目的国清关</div>
+                                    <div class="timeline-description">等待目的国清关</div>
+                                    <div class="timeline-time">预计 2023-12-23 10:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">国内派送</div>
+                                    <div class="timeline-description">等待国内派送</div>
+                                    <div class="timeline-time">预计 2023-12-24 14:00</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">订单送达</div>
+                                    <div class="timeline-description">等待送达</div>
+                                    <div class="timeline-time">预计 2023-12-25 14:30</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 合规校验 -->
+                <section id="compliance" class="section">
+                    <div class="section-header">
+                        <h2>合规校验</h2>
+                        <div class="filter-group">
+                            <select class="filter-select">
+                                <option>全部状态</option>
+                                <option>合规</option>
+                                <option>不合规</option>
+                                <option>待校验</option>
+                            </select>
+                            <button class="btn-primary">
+                                <i class="fas fa-sync-alt"></i>
+                                刷新
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>订单号</th>
+                                            <th>跟踪号</th>
+                                            <th>关税编码</th>
+                                            <th>货值</th>
+                                            <th>重量</th>
+                                            <th>原产国</th>
+                                            <th>合规状态</th>
+                                            <th>校验时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td>HS123456789</td>
+                                            <td>100.00 USD</td>
+                                            <td>2.5 kg</td>
+                                            <td>CN</td>
+                                            <td><span class="status-badge compliant">合规</span></td>
+                                            <td>2023-12-19 09:00</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>ORDER_002</td>
+                                            <td>TRACK_002</td>
+                                            <td>HS987654321</td>
+                                            <td>250.00 EUR</td>
+                                            <td>5.0 kg</td>
+                                            <td>DE</td>
+                                            <td><span class="status-badge non-compliant">不合规</span></td>
+                                            <td>2023-12-19 09:15</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>ORDER_003</td>
+                                            <td>TRACK_003</td>
+                                            <td>HS112233445</td>
+                                            <td>80.00 GBP</td>
+                                            <td>1.8 kg</td>
+                                            <td>UK</td>
+                                            <td><span class="status-badge compliant">合规</span></td>
+                                            <td>2023-12-19 09:30</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 异常订单 -->
+                <section id="exceptions" class="section">
+                    <div class="section-header">
+                        <h2>异常订单</h2>
+                        <div class="filter-group">
+                            <select class="filter-select">
+                                <option>全部异常类型</option>
+                                <option>超时</option>
+                                <option>合规失败</option>
+                                <option>物流异常</option>
+                                <option>支付异常</option>
+                            </select>
+                            <button class="btn-primary">
+                                <i class="fas fa-filter"></i>
+                                筛选
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>订单号</th>
+                                            <th>跟踪号</th>
+                                            <th>异常类型</th>
+                                            <th>异常信息</th>
+                                            <th>异常时间</th>
+                                            <th>处理状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td><span class="status-badge warning">超时</span></td>
+                                            <td>订单已超时2小时</td>
+                                            <td>2023-12-19 10:00</td>
+                                            <td><span class="status-badge pending">待处理</span></td>
+                                            <td>
+                                                <button class="btn-small primary">
+                                                    <i class="fas fa-tools"></i>
+                                                    处理
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>ORDER_002</td>
+                                            <td>TRACK_002</td>
+                                            <td><span class="status-badge error">合规失败</span></td>
+                                            <td>包含禁运品</td>
+                                            <td>2023-12-19 09:15</td>
+                                            <td><span class="status-badge pending">待处理</span></td>
+                                            <td>
+                                                <button class="btn-small primary">
+                                                    <i class="fas fa-tools"></i>
+                                                    处理
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>ORDER_004</td>
+                                            <td>TRACK_004</td>
+                                            <td><span class="status-badge warning">物流异常</span></td>
+                                            <td>航班延误</td>
+                                            <td>2023-12-19 08:45</td>
+                                            <td><span class="status-badge processing">处理中</span></td>
+                                            <td>
+                                                <button class="btn-small primary">
+                                                    <i class="fas fa-tools"></i>
+                                                    处理
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 规则配置 -->
+                <section id="rules" class="section">
+                    <div class="section-header">
+                        <h2>规则配置</h2>
+                        <button class="btn-primary" onclick="showAddRuleModal()">
+                            <i class="fas fa-plus"></i>
+                            新建规则
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>规则名称</th>
+                                            <th>规则类型</th>
+                                            <th>规则描述</th>
+                                            <th>状态</th>
+                                            <th>创建时间</th>
+                                            <th>更新时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>关税编码校验</td>
+                                            <td>合规校验</td>
+                                            <td>验证关税编码格式是否正确</td>
+                                            <td><span class="status-badge active">启用</span></td>
+                                            <td>2023-12-15 10:00</td>
+                                            <td>2023-12-18 14:30</td>
+                                            <td>
+                                                <button class="btn-small edit">
+                                                    <i class="fas fa-edit"></i>
+                                                    编辑
+                                                </button>
+                                                <button class="btn-small delete">
+                                                    <i class="fas fa-trash"></i>
+                                                    删除
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>禁运品筛查</td>
+                                            <td>合规校验</td>
+                                            <td>检查货物是否包含禁运品</td>
+                                            <td><span class="status-badge active">启用</span></td>
+                                            <td>2023-12-15 10:15</td>
+                                            <td>2023-12-18 14:30</td>
+                                            <td>
+                                                <button class="btn-small edit">
+                                                    <i class="fas fa-edit"></i>
+                                                    编辑
+                                                </button>
+                                                <button class="btn-small delete">
+                                                    <i class="fas fa-trash"></i>
+                                                    删除
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>订单超时告警</td>
+                                            <td>告警规则</td>
+                                            <td>订单超过24小时未处理触发告警</td>
+                                            <td><span class="status-badge active">启用</span></td>
+                                            <td>2023-12-15 10:30</td>
+                                            <td>2023-12-18 14:30</td>
+                                            <td>
+                                                <button class="btn-small edit">
+                                                    <i class="fas fa-edit"></i>
+                                                    编辑
+                                                </button>
+                                                <button class="btn-small delete">
+                                                    <i class="fas fa-trash"></i>
+                                                    删除
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 消息中心 -->
+                <section id="messages" class="section">
+                    <div class="section-header">
+                        <h2>消息中心</h2>
+                        <div class="filter-group">
+                            <select class="filter-select">
+                                <option>全部消息类型</option>
+                                <option>订单创建</option>
+                                <option>订单发货</option>
+                                <option>物流更新</option>
+                                <option>海关申报</option>
+                                <option>订单异常</option>
+                            </select>
+                            <button class="btn-primary">
+                                <i class="fas fa-sync-alt"></i>
+                                刷新
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>消息ID</th>
+                                            <th>消息类型</th>
+                                            <th>订单号</th>
+                                            <th>跟踪号</th>
+                                            <th>状态</th>
+                                            <th>创建时间</th>
+                                            <th>处理时间</th>
+                                            <th>延迟</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>CB-1234567890-123456789</td>
+                                            <td>ORDER_CREATED</td>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td><span class="status-badge success">已处理</span></td>
+                                            <td>2023-12-18 10:00:00</td>
+                                            <td>2023-12-18 10:00:01</td>
+                                            <td>1ms</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>CB-1234567890-123456790</td>
+                                            <td>ORDER_SHIPPED</td>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td><span class="status-badge success">已处理</span></td>
+                                            <td>2023-12-18 14:30:00</td>
+                                            <td>2023-12-18 14:30:02</td>
+                                            <td>2ms</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>CB-1234567890-123456791</td>
+                                            <td>CUSTOMS_DECLARATION</td>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td><span class="status-badge success">已处理</span></td>
+                                            <td>2023-12-19 09:00:00</td>
+                                            <td>2023-12-19 09:00:05</td>
+                                            <td>5ms</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>CB-1234567890-123456792</td>
+                                            <td>ORDER_EXCEPTION</td>
+                                            <td>ORDER_001</td>
+                                            <td>TRACK_001</td>
+                                            <td><span class="status-badge warning">处理中</span></td>
+                                            <td>2023-12-19 10:00:00</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>
+                                                <button class="btn-small view">
+                                                    <i class="fas fa-eye"></i>
+                                                    查看
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 新建规则模态框 -->
+    <div id="addRuleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建规则</h3>
+                <button class="modal-close" onclick="closeAddRuleModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addRuleForm">
+                    <div class="form-group">
+                        <label for="ruleName">规则名称</label>
+                        <input type="text" id="ruleName" name="ruleName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleType">规则类型</label>
+                        <select id="ruleType" name="ruleType" required>
+                            <option value="">请选择规则类型</option>
+                            <option value="compliance">合规校验</option>
+                            <option value="alert">告警规则</option>
+                            <option value="routing">路由规则</option>
+                            <option value="translation">翻译规则</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleDescription">规则描述</label>
+                        <textarea id="ruleDescription" name="ruleDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleCondition">规则条件</label>
+                        <textarea id="ruleCondition" name="ruleCondition" rows="4" required placeholder="请输入规则条件表达式..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleAction">规则动作</label>
+                        <textarea id="ruleAction" name="ruleAction" rows="4" required placeholder="请输入规则动作表达式..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="ruleStatus">状态</label>
+                        <select id="ruleStatus" name="ruleStatus" required>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAddRuleModal()">取消</button>
+                <button class="btn-primary" onclick="submitAddRuleForm()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
